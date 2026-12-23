@@ -59,3 +59,11 @@ transferred, discounted, or returned instead of written off.
 ## License
 
 MIT
+
+## Action list (new)
+
+Every dead-stock line now carries a suggested action by age:
+61+ days watch/push display, 90+ discount or transfer to a faster
+store, 180+ clear or return to vendor. Export it for the store team:
+
+    python3 stock_ageing.py examples/sample_stock.csv --csv-out action.csv

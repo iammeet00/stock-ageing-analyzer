@@ -5,7 +5,7 @@ from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from stock_ageing import bucket_for, parse_rows, summarise
+from stock_ageing import action_for, bucket_for, parse_rows, summarise
 
 
 class TestStockAgeing(unittest.TestCase):
@@ -30,6 +30,13 @@ class TestStockAgeing(unittest.TestCase):
         summary = summarise(items)
         self.assertEqual(summary["90+ days"]["value"], 1000)
         self.assertEqual(summary["0-30 days"]["skus"], 1)
+
+
+    def test_action_for(self):
+        self.assertEqual(action_for(30), "Healthy")
+        self.assertIn("Watch", action_for(75))
+        self.assertIn("Discount", action_for(120))
+        self.assertIn("Clear", action_for(200))
 
 
 if __name__ == "__main__":

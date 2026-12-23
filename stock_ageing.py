@@ -50,12 +50,24 @@ def summarise(items):
     return summary
 
 
+def action_for(age_days):
+    """Suggested action by age: transfer, discount, or clear."""
+    if age_days >= 180:
+        return "Clear / return to vendor"
+    if age_days >= 90:
+        return "Discount or transfer to a faster store"
+    if age_days >= 61:
+        return "Watch: push display / bundle offer"
+    return "Healthy"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Analyse stock ageing from a CSV file.")
     parser.add_argument("csv_file", help="CSV with sku,qty,unit_cost,last_movement_date")
     parser.add_argument("--today", help="Reference date YYYY-MM-DD (default: today)")
     parser.add_argument("--dead-days", type=int, default=90,
                         help="Days without movement to flag as dead stock (default 90)")
+    parser.add_argument("--csv-out", help="Write the dead-stock action list to this CSV file")
     args = parser.parse_args(argv)
 
     today = (datetime.strptime(args.today, "%Y-%m-%d").date()
@@ -81,7 +93,17 @@ def main(argv=None):
           f"value {sum(i['value'] for i in dead):,.2f}):")
     for item in sorted(dead, key=lambda i: -i["value"]):
         print(f"  {item['sku']}  qty {item['qty']:g}  value {item['value']:,.2f}  "
-              f"age {item['age_days']} days")
+              f"age {item['age_days']} days  action: {action_for(item['age_days'])}")
+
+    if args.csv_out:
+        with open(args.csv_out, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["sku", "qty", "value", "age_days", "action"])
+            for item in sorted(dead, key=lambda i: -i["value"]):
+                writer.writerow([item["sku"], f"{item['qty']:g}",
+                                 f"{item['value']:.2f}", item["age_days"],
+                                 action_for(item["age_days"])])
+        print(f"\nAction list written to {args.csv_out}")
     return 0
 
 
